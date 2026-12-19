@@ -153,6 +153,9 @@ Pages, Netlify, or any static host. On a static host the voice API is absent and
 the demo falls back to the browser engine (`DEMO ENGINE`). For `LIVE AI`, deploy
 `server/voice.mjs` somewhere that runs Node and proxy `/api` to it.
 
+Step-by-step instructions — repo, Pages, and a Node host for real voice — are in
+[`docs/DEPLOY.md`](docs/DEPLOY.md).
+
 ---
 
 ## Status and limits
