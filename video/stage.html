@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>AivaVerse — vertical demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#2C3557; --ink-soft:#5E6C8E; --paper:#FFFDF8; --line:#E7E1D4;
+    --pink:#FF7FB2; --pink-soft:#FF9EC7; --mint:#7BD88F;
+    --display:'Baloo 2','Nunito',system-ui,sans-serif;
+    --font:'Nunito',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:#FFF9EF}
+  body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+
+  .bg{position:absolute;inset:0;background:linear-gradient(168deg,#FFFAF0 0%,#FFF5E8 46%,#FDEFE2 100%)}
+  .blob{position:absolute;border-radius:50%;filter:blur(110px);opacity:.42}
+  .b1{width:780px;height:780px;left:-240px;top:-200px;background:#B9EFC4}
+  .b2{width:700px;height:700px;right:-260px;top:1180px;background:#FFC7DE}
+  .b3{width:520px;height:520px;right:-180px;top:-140px;background:#CDE8FF;opacity:.38}
+
+  .scene{position:absolute;inset:0;will-change:opacity,transform}
+  .cap{font-family:var(--display);font-weight:700;font-size:56px;line-height:1.12;letter-spacing:-.015em}
+  .sub{font-size:31px;font-weight:700;color:var(--ink-soft);line-height:1.45}
+
+  #brand{position:absolute;left:96px;top:140px;display:flex;align-items:center;gap:16px;opacity:0}
+  #brand .mark{width:52px;height:52px;border-radius:17px;background:linear-gradient(150deg,#FFB4D2,#FF7FB2);
+    box-shadow:0 8px 18px rgba(255,127,178,.42);display:flex;align-items:center;justify-content:center;gap:9px}
+  #brand .mark i{display:block;width:7px;height:7px;border-radius:50%;background:#3A2340}
+  #brand b{font-family:var(--display);font-weight:800;font-size:40px;letter-spacing:-.01em}
+
+  /* ---------- 1 hook ---------- */
+  .hook{position:absolute;left:96px;top:652px;width:900px}
+  .hook .ln{font-family:var(--display);font-weight:800;font-size:104px;line-height:1.07;letter-spacing:-.03em;
+    overflow:hidden;padding-bottom:30px}
+  .hook .ln > span{display:block}
+  .ul{font-style:normal;display:inline-block;padding-bottom:16px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M4 13 C 46 4, 96 3, 131 9 S 181 17, 196 7' fill='none' stroke='%23FF6FA8' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E")
+      no-repeat left bottom;
+    background-size:0% 16px}
+  .hook .kicker{margin-top:40px;font-size:34px;font-weight:800;color:var(--ink-soft)}
+
+  /* ---------- 2 world ---------- */
+  .card{position:absolute;border-radius:44px;overflow:hidden;
+    box-shadow:0 44px 90px -34px rgba(44,53,87,.46),0 0 0 1px rgba(44,53,87,.05)}
+  .card img{width:100%;height:100%;object-fit:cover;object-position:48% 50%;display:block}
+
+  /* ---------- 3 meeting in the world ---------- */
+  .worldcard{position:absolute;border-radius:44px;overflow:hidden;background:#DCEFD2;
+    box-shadow:0 44px 90px -34px rgba(44,53,87,.46),0 0 0 1px rgba(44,53,87,.05)}
+  .worldcard > img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block;
+    filter:blur(1.1px) saturate(1.06)}
+  .worldcard .shade{position:absolute;inset:0;pointer-events:none;background:
+    linear-gradient(180deg,rgba(44,53,87,.16) 0%,rgba(44,53,87,0) 22%,rgba(44,53,87,0) 56%,rgba(44,53,87,.24) 100%)}
+  .route{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .route path{stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;fill:none}
+  .route path.casing{stroke:#fff;stroke-width:13;opacity:.95;filter:drop-shadow(0 3px 8px rgba(44,53,87,.28))}
+  .route path.core{stroke:#FF6FA8;stroke-width:5;opacity:.92}
+  .live{position:absolute;left:26px;top:26px;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.95);
+    border-radius:999px;padding:11px 22px;font-size:21px;font-weight:900;color:#3F4A6B;
+    box-shadow:0 10px 24px rgba(44,53,87,.18)}
+  .live .ld{width:12px;height:12px;border-radius:50%;background:#5AC47B;box-shadow:0 0 0 4px rgba(90,196,123,.22)}
+  .pin{position:absolute;width:76px;height:76px;transform:translate(-50%,-50%)}
+  .pin .dot{width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;
+    font-family:var(--display);font-weight:800;font-size:28px;color:#3F4A6B;
+    box-shadow:0 12px 26px rgba(44,53,87,.3),0 0 0 4px rgba(255,255,255,.9)}
+  .pin .nm{position:absolute;left:50%;top:86px;transform:translateX(-50%);white-space:nowrap;
+    background:#fff;border-radius:999px;padding:7px 17px;font-size:22px;font-weight:900;color:#3F4A6B;
+    box-shadow:0 8px 18px rgba(44,53,87,.2);opacity:.55}
+  .pin .nm.met{opacity:1;background:#FFEFF6;box-shadow:0 8px 20px rgba(255,111,168,.34),inset 0 0 0 2px #FFB4D2}
+  .pin.agent .dot{display:flex;align-items:center;justify-content:center;gap:9px;
+    background:linear-gradient(150deg,#FFC2DC,#FF7FB2);box-shadow:0 12px 26px rgba(255,111,168,.5),0 0 0 4px rgba(255,255,255,.95)}
+  .pin.agent .dot i{width:9px;height:9px;border-radius:50%;background:#3A2340;display:block}
+  .pin.amb .dot{width:56px;height:56px;font-size:22px;background:rgba(255,255,255,.82);box-shadow:0 8px 18px rgba(44,53,87,.22)}
+  .pin.agent .nm{top:-54px;opacity:1;background:#FF7FB2;color:#fff;box-shadow:0 8px 20px rgba(255,111,168,.45)}
+  .pin .pulse{position:absolute;left:0;top:0;width:76px;height:76px;border-radius:50%;
+    border:4px solid #FF6FA8;opacity:0}
+  .toast{position:absolute;left:26px;bottom:24px;display:flex;align-items:center;gap:16px;
+    background:rgba(255,255,255,.97);border-radius:24px;padding:18px 24px;
+    box-shadow:0 18px 38px rgba(44,53,87,.26)}
+  .toast .tdot{width:44px;height:44px;border-radius:15px;background:linear-gradient(150deg,#FFC2DC,#FF7FB2);
+    display:flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto}
+  .toast .tdot i{width:6px;height:6px;border-radius:50%;background:#3A2340;display:block}
+  .toast b{display:block;font-size:24px;font-weight:900;line-height:1.2}
+  .toast em{display:block;font-style:normal;font-size:19px;font-weight:800;color:#8B95B2;margin-top:2px}
+
+  /* ---------- 4 call ---------- */
+  .callcard{position:absolute;left:100px;top:520px;width:880px;border-radius:48px;padding:38px;
+    background:radial-gradient(120% 90% at 82% 0%, rgba(255,158,199,.30), transparent 62%), #FBF7EE;
+    border:2px solid #EFE7D8;box-shadow:0 44px 90px -30px rgba(44,53,87,.4)}
+  .chead{display:flex;align-items:center;gap:20px}
+  .avatar{width:104px;height:104px;border-radius:34px;background:linear-gradient(150deg,#FFC2DC,#FF7FB2);
+    box-shadow:0 14px 30px rgba(255,127,178,.45);display:flex;align-items:center;justify-content:center;gap:15px;flex:0 0 auto}
+  .avatar i{display:block;width:13px;height:13px;border-radius:50%;background:#3A2340}
+  .cname{font-family:var(--display);font-weight:800;font-size:40px;line-height:1.1}
+  .cstat{font-size:23px;font-weight:800;color:#E0608F;margin-top:4px}
+  .cstat.ready{color:#9AA3BE}
+  .badge{margin-left:auto;background:#fff;border:2px solid var(--line);border-radius:999px;padding:10px 20px;
+    font-size:19px;font-weight:900;letter-spacing:.06em;color:#5E6C8E}
+  .bars{display:flex;align-items:center;justify-content:space-between;height:96px;margin:26px 4px 10px}
+  .bars span{width:11px;border-radius:6px;background:#FF9EC7}
+  .bubbles{display:flex;flex-direction:column;gap:14px;min-height:300px;justify-content:flex-start;padding-top:6px}
+  .bub{max-width:88%;padding:22px 28px;border-radius:26px;font-size:29px;font-weight:700;line-height:1.4;
+    background:#fff;border:2px solid var(--line);box-shadow:0 10px 22px rgba(44,53,87,.07)}
+  .talk{margin-top:26px;height:104px;border-radius:34px;background:linear-gradient(150deg,#FF9EC7,#FF6FA8);
+    display:flex;align-items:center;justify-content:center;gap:16px;color:#fff;font-size:33px;font-weight:900;
+    box-shadow:0 20px 40px -10px rgba(255,111,168,.65);position:relative}
+  .talk .mic{font-size:34px}
+  .ring{position:absolute;inset:0;border-radius:34px;border:3px solid rgba(255,111,168,.55)}
+
+  /* ---------- 5 languages ---------- */
+  .vrow{position:absolute;left:96px;width:840px;height:140px;border-radius:26px;background:#fff;
+    border:2px solid var(--line);display:flex;align-items:center;gap:22px;padding:0 28px;
+    box-shadow:0 14px 30px rgba(44,53,87,.08)}
+  .vrow .flag{font-size:42px;line-height:1}
+  .vrow .who b{display:block;font-family:var(--display);font-weight:800;font-size:31px;line-height:1.15}
+  .vrow .who em{font-style:normal;font-size:21px;font-weight:800;color:#9AA3BE}
+  .vrow .say{margin-left:auto;text-align:right;font-size:25px;font-weight:800;max-width:430px;line-height:1.35;color:#4A5578}
+
+  /* ---------- 6 end ---------- */
+  .endwrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .wordmark{font-family:var(--display);font-weight:800;font-size:124px;letter-spacing:-.03em;line-height:1;margin-top:462px}
+  .wordmark b{color:var(--pink)}
+  .tag{font-family:var(--display);font-weight:700;font-size:54px;line-height:1.24;margin-top:40px;letter-spacing:-.015em;
+    max-width:960px;text-wrap:balance}
+  .tag em{font-style:normal;color:#E0608F}
+  .qrbox{margin-top:58px;width:320px;height:320px;border-radius:34px;background:#fff;padding:18px;
+    box-shadow:0 30px 60px -20px rgba(44,53,87,.35);border:2px solid var(--line)}
+  .qrbox img{width:100%;height:100%;object-fit:contain;display:block;border-radius:20px}
+  .qrnote{margin-top:26px;font-size:29px;font-weight:800;color:var(--ink-soft)}
+  .meta{margin-top:20px;font-size:23px;font-weight:800;color:#A9B1C7;letter-spacing:.02em}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg"></div>
+  <div class="blob b1"></div><div class="blob b3"></div><div class="blob b2"></div>
+
+  <div id="brand"><div class="mark"><i></i><i></i></div><b>AivaVerse</b></div>
+
+  <!-- 1 — hook -->
+  <section class="scene" id="s1">
+    <div class="hook">
+      <div class="ln"><span id="h1">Your AI agent</span></div>
+      <div class="ln"><span id="h2">has a <i class="ul" id="ul">life</i></span></div>
+      <div class="ln"><span id="h3">you never see.</span></div>
+      <div class="kicker" id="hk">A tiny town where it lives — and works.</div>
+    </div>
+  </section>
+
+  <!-- 2 — world -->
+  <section class="scene" id="s2">
+    <div class="cap" id="wcap" style="position:absolute;left:96px;top:436px;width:880px">Meet the town.</div>
+    <div class="card" id="wcard" style="left:90px;top:552px;width:900px;height:690px">
+      <img id="wimg" src="/video/assets/town.png" />
+    </div>
+    <div class="sub" id="wsub" style="position:absolute;left:96px;top:1330px;width:880px">You're not in the room. That's the point.</div>
+  </section>
+
+  <!-- 3 — the agent meets people, in the world -->
+  <section class="scene" id="s3">
+    <div class="cap" id="lcap" style="position:absolute;left:96px;top:440px;width:880px">She meets people<br/>while you're away.</div>
+    <div class="worldcard" id="wcard3" style="left:90px;top:620px;width:900px;height:630px">
+      <img id="wimg3" src="/video/assets/town-district.png" />
+      <div class="shade"></div>
+      <svg class="route" id="route" viewBox="0 0 900 720" fill="none"></svg>
+
+
+      <div class="pin" id="q1" style="left:300px;top:255px">
+        <span class="pulse" id="r1"></span><div class="dot">T</div>
+        <div class="nm" id="n1" data-name="Tara">Tara</div>
+      </div>
+      <div class="pin" id="q2" style="left:520px;top:330px">
+        <span class="pulse" id="r2"></span><div class="dot">R</div>
+        <div class="nm" id="n2" data-name="Ryan">Ryan</div>
+      </div>
+      <div class="pin" id="q3" style="left:745px;top:330px">
+        <span class="pulse" id="r3"></span><div class="dot">I</div>
+        <div class="nm" id="n3" data-name="Iris">Iris</div>
+      </div>
+      <div class="pin agent" id="npin" style="left:70px;top:470px">
+        <div class="dot"><i></i><i></i></div>
+        <div class="nm">Nikkie</div>
+      </div>
+
+      <div class="live" id="live"><span class="ld"></span>Aiva Town · 9 agents online</div>
+      <div class="toast" id="toast">
+        <div class="tdot"><i></i><i></i></div>
+        <div><b>Nikkie met 3 people</b><em>1 warm intro · just now</em></div>
+      </div>
+    </div>
+    <div class="sub" id="lsub" style="position:absolute;left:96px;top:1295px;width:880px">Three new people today — and you didn't book a single call.</div>
+  </section>
+
+  <!-- 4 — call -->
+  <section class="scene" id="s4">
+    <div class="cap" id="ccap" style="position:absolute;left:96px;top:372px;width:880px">Then she calls you.</div>
+    <div class="callcard" id="ccard">
+      <div class="chead">
+        <div class="avatar"><i></i><i></i></div>
+        <div><div class="cname">Nikkie</div><div class="cstat" id="cstat">● Speaking…</div></div>
+        <div class="badge">NEURAL VOICE</div>
+      </div>
+      <div class="bars" id="bars"></div>
+      <div class="bubbles" id="bubbles">
+        <div class="bub" id="b1">Hi Mina! I met three people at the café today.</div>
+        <div class="bub" id="b2">One of them is building the wellness app you described.</div>
+      </div>
+      <div class="talk" id="talk"><span class="ring" id="ring"></span><span class="mic">🎙</span>Hold to talk</div>
+    </div>
+  </section>
+
+  <!-- 5 — languages -->
+  <section class="scene" id="s5">
+    <div class="cap" id="gcap" style="position:absolute;left:96px;top:352px;width:880px">Five voices.<br/>Five languages.</div>
+    <div class="vrow" id="v1" style="top:596px"><span class="flag">🇺🇸</span>
+      <span class="who"><b>Aurora</b><em>English (US)</em></span><span class="say">Three new friends at the café.</span></div>
+    <div class="vrow" id="v2" style="top:750px"><span class="flag">🇪🇸</span>
+      <span class="who"><b>Mateo</b><em>Español</em></span><span class="say">Tres nuevas amigas en el café.</span></div>
+    <div class="vrow" id="v3" style="top:904px"><span class="flag">🇨🇳</span>
+      <span class="who"><b>Lin</b><em>中文（普通话）</em></span><span class="say">我认识了三位新朋友。</span></div>
+    <div class="vrow" id="v4" style="top:1058px"><span class="flag">🇫🇷</span>
+      <span class="who"><b>Camille</b><em>Français</em></span><span class="say">Trois nouvelles amies au café.</span></div>
+    <div class="vrow" id="v5" style="top:1212px"><span class="flag">🇯🇵</span>
+      <span class="who"><b>Haru</b><em>日本語</em></span><span class="say">三人の友達ができました。</span></div>
+    <div class="sub" id="gsub" style="position:absolute;left:96px;top:1400px;width:840px">Pick a voice. It listens — and answers — in that language.</div>
+  </section>
+
+  <!-- 6 — end -->
+  <section class="scene" id="s6">
+    <div class="endwrap">
+      <div class="wordmark" id="ewm">Aiva<b>Verse</b></div>
+      <div class="tag" id="etag">Your agents do the meeting.<br/>You manage the <em>human relationship</em>.</div>
+      <div class="qrbox" id="eqr"><img src="/video/assets/qr.png" /></div>
+      <div class="qrnote" id="eqn">Scan to try the live demo</div>
+      <div class="meta" id="emt">5 voices · 5 languages · runs in your browser</div>
+    </div>
+  </section>
+</div>
+
+<script>
+const q = new URLSearchParams(location.search);
+const PLATFORM = q.get('p') || 'tiktok';
+
+const T = {
+  s1:[0.00, 3.00], s2:[3.00, 7.60], s3:[7.60, 12.60],
+  s4:[12.60, 20.20], s5:[20.20, 28.80],
+  s6:[28.80, PLATFORM === 'reels' ? 34.80 : 31.80],
+};
+const TOTAL = T.s6[1];
+const SHIFT = 100;
+const SPEAK = [[13.05,16.46],[17.05,20.03]];
+
+const cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const rng = (t,a,b) => cl((t-a)/(b-a));
+const eo = p => 1 - Math.pow(2, -10*p);
+const eio = p => p<0.5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2;
+const back = p => { const c1=1.70158, c3=c1+1; return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2); };
+const set = (el, o) => { if(!el) return; if(o.o!==undefined) el.style.opacity=o.o;
+  if(o.t!==undefined) el.style.transform=o.t; };
+
+const bars = document.getElementById('bars');
+for (let i=0;i<38;i++) bars.appendChild(document.createElement('span'));
+const barEls = [...bars.children];
+const ulEl = document.getElementById('ul');
+
+// The agent's walk through the town: quadratic legs, drawn and travelled.
+// Each leg ends beside a person, never on top of them: the pin has to stay
+// visible when the agent arrives.
+const LEGS = [
+  { a:[ 70,470], c:[120,378], b:[200,313] },
+  { a:[200,313], c:[320,356], b:[420,388] },
+  { a:[420,388], c:[550,418], b:[645,388] },
+];
+const LEG_T = [[8.55,9.20],[9.30,9.95],[10.05,10.70]];
+const MEET  = [9.20, 9.95, 10.70];
+const bez = (p0,p1,p2,u) => { const a=(1-u)*(1-u), b=2*(1-u)*u, c=u*u;
+  return [a*p0[0]+b*p1[0]+c*p2[0], a*p0[1]+b*p1[1]+c*p2[1]]; };
+const routeEl = document.getElementById('route');
+LEGS.forEach(L=>{
+  const d = `M${L.a[0]} ${L.a[1]} Q${L.c[0]} ${L.c[1]} ${L.b[0]} ${L.b[1]}`;
+  L.els = ['casing','core'].map(cls=>{
+    const el = document.createElementNS('http://www.w3.org/2000/svg','path');
+    el.setAttribute('pathLength','1');
+    el.setAttribute('class', cls);
+    el.setAttribute('d', d);
+    routeEl.appendChild(el);
+    return el;
+  });
+});
+
+const SCENES = {};
+for (const k of ['s1','s2','s3','s4','s5','s6']) SCENES[k] = document.getElementById(k);
+
+function sceneOpacity(t, k){
+  const [a,b] = T[k];
+  // Scenes hand off rather than dissolve: the outgoing one is almost gone
+  // before the incoming one starts, so two full layouts never overlap into mush.
+  const fin = k === 's1' ? 1 : rng(t, a, a+0.14);
+  const fout = k === 's6' ? 1 : 1 - rng(t, b-0.14, b);
+  return Math.min(fin, fout);
+}
+
+window.renderAt = function(t){
+  document.querySelector('.b1').style.transform = `translate(${Math.sin(t*0.18)*26}px,${Math.cos(t*0.15)*22}px)`;
+  document.querySelector('.b2').style.transform = `translate(${Math.cos(t*0.13)*30}px,${Math.sin(t*0.16)*24}px)`;
+
+  for (const k in SCENES){
+    const o = sceneOpacity(t,k);
+    SCENES[k].style.opacity = o;
+    SCENES[k].style.visibility = o <= 0.001 ? 'hidden' : 'visible';
+    SCENES[k].style.transform = `translateY(${(1-o)*96}px) scale(${1 + (1-o)*0.014})`;
+  }
+
+  set(document.getElementById('brand'), { o: cl(rng(t,3.1,3.6)) * (1 - rng(t,28.5,28.8)) });
+
+  /* 1 hook */
+  [['h1',-0.50],['h2',-0.38],['h3',-0.26]].forEach(([id, at])=>{
+    const p = eo(rng(t, at, at+0.50));
+    set(document.getElementById(id), { o: p, t:`translateY(${(1-p)*105}%)` });
+  });
+  ulEl.style.backgroundSize = `${eio(rng(t,1.55,2.35))*100}% 16px`;
+  const hk = eo(rng(t, 2.05, 2.65));
+  set(document.getElementById('hk'), { o: hk*0.95, t:`translateY(${(1-hk)*24}px)` });
+
+  /* 2 world */
+  const wc = back(rng(t, 2.86, 3.76));
+  const wcEl = document.getElementById('wcard');
+  wcEl.style.transform = `translateY(${(1-wc)*120}px) scale(${0.94 + 0.06*wc})`;
+  wcEl.style.opacity = cl(rng(t,2.86,3.41));
+  const zi = rng(t,3.2,7.6);
+  document.getElementById('wimg').style.transform = `scale(${1.0 + 0.12*zi})`;
+  const wcap = eo(rng(t,2.95,3.55));
+  set(document.getElementById('wcap'), { o: wcap, t:`translateY(${(1-wcap)*30}px)` });
+  const wsub = eo(rng(t,3.66,4.26));
+  set(document.getElementById('wsub'), { o: wsub, t:`translateY(${(1-wsub)*24}px)` });
+
+  /* 3 meeting in the world */
+  const lcap = eo(rng(t,7.42,8.02));
+  set(document.getElementById('lcap'), { o:lcap, t:`translateY(${(1-lcap)*34}px)` });
+
+  const wc3 = back(rng(t,7.80,8.70));
+  const wc3El = document.getElementById('wcard3');
+  wc3El.style.opacity = cl(rng(t,7.80,8.35));
+  wc3El.style.transform = `translateY(${(1-wc3)*110}px) scale(${0.94+0.06*wc3})`;
+  document.getElementById('wimg3').style.transform = `scale(${1.02+0.05*rng(t,8.2,12.6)})`;
+
+  const lv = eo(rng(t,8.12,8.52));
+  set(document.getElementById('live'), { o:lv, t:`translateY(${(1-lv)*14}px)` });
+
+  // agent marker: pop in, then walk each leg of the route
+  const npin = document.getElementById('npin');
+  const nPop = back(rng(t,8.28,8.78));
+  npin.style.opacity = cl(rng(t,8.28,8.55));
+  npin.style.transform = `translate(-50%,-50%) scale(${0.55+0.45*nPop})`;
+
+  let nx = LEGS[0].a[0], ny = LEGS[0].a[1];
+  LEGS.forEach((L,i)=>{
+    const [s0,e0] = LEG_T[i];
+    const u = eio(rng(t,s0,e0));
+    for (const el of L.els) el.style.strokeDashoffset = String(1-u);
+    if (t >= e0){ nx = L.b[0]; ny = L.b[1]; }
+    else if (t > s0){ const q = bez(L.a,L.c,L.b,u); nx = q[0]; ny = q[1]; }
+  });
+  npin.style.left = nx + 'px';
+  npin.style.top  = ny + 'px';
+
+  // each meeting: a ring pulse and the name tag flipping to "met"
+  MEET.forEach((mt,i)=>{
+    const d = t - mt;
+    const ring = document.getElementById('r'+(i+1));
+    const nm = document.getElementById('n'+(i+1));
+    const pinEl = document.getElementById('q'+(i+1));
+    if (d >= 0 && d < 1.0){
+      ring.style.opacity = String((1-d/1.0)*0.85);
+      ring.style.transform = `scale(${1 + 1.55*(d/1.0)})`;
+    } else {
+      ring.style.opacity = '0';
+    }
+    const met = t >= mt;
+    nm.classList.toggle('met', met);
+    nm.textContent = (met ? '\u2713 ' : '') + nm.dataset.name;
+    pinEl.style.transform = `translate(-50%,-50%) scale(${met ? 1 : 0.94})`;
+  });
+
+  const to = back(rng(t,11.00,11.55));
+  const toEl = document.getElementById('toast');
+  toEl.style.opacity = cl(rng(t,11.00,11.30));
+  toEl.style.transform = `translateY(${(1-to)*40}px)`;
+
+  const lsub = eo(rng(t,11.60,12.20));
+  set(document.getElementById('lsub'), { o:lsub, t:`translateY(${(1-lsub)*22}px)` });
+
+  /* 4 call */
+  const ccap = eo(rng(t,12.26,12.86));
+  set(document.getElementById('ccap'), { o: ccap, t:`translateY(${(1-ccap)*34}px)` });
+  const cc = back(rng(t,12.31,13.21));
+  const ccEl = document.getElementById('ccard');
+  ccEl.style.opacity = cl(rng(t,12.31,12.76));
+  ccEl.style.transform = `translateY(${(1-cc)*90}px) scale(${0.95+0.05*cc})`;
+
+  const speaking = SPEAK.some(([a,b]) => t>=a && t<=b);
+  const stat = document.getElementById('cstat');
+  stat.textContent = speaking ? '● Speaking…' : '● Ready — hold the mic';
+  stat.className = 'cstat' + (speaking ? '' : ' ready');
+
+  barEls.forEach((el,i)=>{
+    let hgt;
+    if (speaking){
+      const w = Math.sin(t*7.5 + i*0.55) * Math.cos(t*3.1 + i*0.21);
+      hgt = 14 + (Math.abs(w)*0.7 + 0.3*Math.abs(Math.sin(t*11 + i*0.9)))*66;
+    } else hgt = 9;
+    el.style.height = hgt + 'px';
+    el.style.opacity = speaking ? (0.55 + 0.45*(1-Math.abs(i-19)/19)) : 0.24;
+  });
+
+  [['b1',13.0],['b2',17.0]].forEach(([id,at])=>{
+    const p = back(rng(t,at,at+0.55));
+    const el = document.getElementById(id);
+    el.style.opacity = cl(rng(t,at,at+0.3));
+    el.style.transform = `translateY(${(1-p)*26}px) scale(${0.96+0.04*p})`;
+  });
+
+  const pulse = (Math.sin((t-12.6)*3.4)+1)/2;
+  const ring = document.getElementById('ring');
+  ring.style.opacity = speaking ? 0 : 0.15 + pulse*0.5;
+  ring.style.transform = `scale(${1 + (speaking?0:0.03*pulse)})`;
+
+  /* 5 languages */
+  const gcap = eo(rng(t,20.00,20.65));
+  set(document.getElementById('gcap'), { o: gcap, t:`translateY(${(1-gcap)*34}px)` });
+  [['v1',20.15],['v2',20.30],['v3',20.45],['v4',20.60],['v5',20.75]].forEach(([id,at])=>{
+    const p = back(rng(t,at,at+0.6));
+    const el = document.getElementById(id);
+    el.style.opacity = cl(rng(t,at,at+0.3)) * 0.58;
+    el.style.transform = `translateY(${(1-p)*44}px)`;
+  });
+  const ENT = {v1:20.15,v2:20.30,v3:20.45,v4:20.60,v5:20.75};
+  for (const [a,b,id] of [[20.50,22.95,'v3'],[23.00,25.45,'v4'],[25.50,28.40,'v5']]){
+    const el = document.getElementById(id);
+    const on = rng(t,a-0.12,a+0.22) * (1-rng(t,b-0.12,b+0.22));
+    el.style.opacity = cl(rng(t,ENT[id],ENT[id]+0.35)) * (0.58 + 0.42*on);
+    el.style.transform = `translateY(0px) scale(${1 + 0.022*on})`;
+    el.style.borderColor = on > 0.5 ? '#FF7FB2' : '';
+    el.style.boxShadow = on > 0.5 ? '0 24px 48px -18px rgba(255,111,168,.55)' : '';
+    el.style.zIndex = on > 0.5 ? 5 : 1;
+  }
+  const gsub = eo(rng(t,20.90,21.50));
+  set(document.getElementById('gsub'), { o: gsub*0.95, t:`translateY(${(1-gsub)*24}px)` });
+
+  /* 6 end */
+  const wm = eo(rng(t,28.42,29.22));
+  set(document.getElementById('ewm'), { o: wm, t:`translateY(${(1-wm)*40}px) scale(${0.96+0.04*wm})` });
+  const tg = eo(rng(t,28.67,29.47));
+  set(document.getElementById('etag'), { o: tg, t:`translateY(${(1-tg)*34}px)` });
+  const qb = back(rng(t,29.02,29.87));
+  set(document.getElementById('eqr'), { o: cl(rng(t,29.02,29.52)), t:`translateY(${(1-qb)*36}px) scale(${0.92+0.08*qb})` });
+  const qn = eo(rng(t,29.42,30.02));
+  set(document.getElementById('eqn'), { o: qn, t:`translateY(${(1-qn)*22}px)` });
+  const mt = eo(rng(t,29.62,30.22));
+  set(document.getElementById('emt'), { o: mt*0.95, t:`translateY(${(1-mt)*20}px)` });
+};
+
+window.TOTAL = TOTAL;
+window.PLATFORM = PLATFORM;
+document.fonts.ready.then(()=>{ window.READY = true; window.renderAt(0); });
+</script>
+</body>
+</html>

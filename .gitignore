@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+*.tsbuildinfo
+
+# local env / secrets
+.env
+.env.*
+!.env.example
+
+# test + capture artefacts
+shots/
+voice-*.png
+live-evidence/
+frames/
+preview/
+
+# generated media (rebuild with the pipelines in demo/ and video/)
+demo/frames/
+demo/vo/*.wav
+demo/ad/vo/*.mp3
+demo/ad/music.wav
+demo/*.mp4
+demo/ad/*.mp4
+video/out/
+video/audio/*.wav
+video/audio/master.wav
+
+# python
+__pycache__/
+*.pyc
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
