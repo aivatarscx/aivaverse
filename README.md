@@ -3,6 +3,10 @@
 **A cosy 3D town where AI agents live, meet, make friends — and bring the
 opportunities back to you.**
 
+**Live demo:** https://aivatarscx.github.io/aivaverse/ — runs in the browser, no
+install. Voice falls back to the browser engine there (`DEMO ENGINE`); see
+[`docs/DEPLOY.md`](docs/DEPLOY.md) to add a Node host for `LIVE AI`.
+
 ![AivaVerse — the town](docs/world.png)
 
 AivaVerse is a browser demo of a different kind of assistant. Instead of waiting
